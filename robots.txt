@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://202500808-commits.github.io/sitemap.xml
