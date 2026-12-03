@@ -516,18 +516,7 @@
       if (hp && hp.value) return;
       var p = bookingPayload();
       if (!p.name || !p.phone) return;
-      var selEl = document.getElementById('cv-course');
-      var courseVal = selEl ? selEl.value : '';
-      var price = priceFor(courseVal);
-      if (price) {
-        var when = new Date().toLocaleString('ar-EG');
-        var msg = 'حجز جديد من موقع Codevia\nالاسم: ' + p.name + '\nالموبايل: ' + p.phone +
-          '\nالمطلوب: ' + (p.course || '') + '\nالسعر: ' + price + ' جنيه' +
-          (courseVal.indexOf('rev-') === 0 ? ' للمادة' : ' في الشهر') +
-          '\nملاحظة: ' + (p.note || 'لا يوجد') + '\nوقت الحجز: ' + when;
-        var phoneM = (a.getAttribute('href') || '').match(/wa\.me\/(\d+)/);
-        a.setAttribute('href', 'https://wa.me/' + (phoneM ? phoneM[1] : '') + '?text=' + encodeURIComponent(msg));
-      }
+      /* the app rewrites the message itself after this; we fix it in the bubble phase below */
       try {
         var last = parseInt(localStorage.getItem('cv_bk_ts') || '0', 10);
         if (Date.now() - last < 30000) return;
@@ -542,6 +531,33 @@
         }).catch(function () {});
       } catch (e) {}
     }, true);
+
+    /* bubble phase: after the app validated and saved, we take over the navigation
+       so the WhatsApp message carries the price from the admin panel */
+    document.addEventListener('click', function (ev) {
+      if (ev.defaultPrevented) return;
+      var t = ev.target;
+      var a = t && t.closest ? t.closest('a[href*="wa.me"]') : null;
+      var book = document.getElementById('book');
+      if (!a || !book || !book.contains(a)) return;
+      var selEl = document.getElementById('cv-course');
+      var courseVal = selEl ? selEl.value : '';
+      var price = priceFor(courseVal);
+      if (!price) return;
+      var p = bookingPayload();
+      if (!p.name || p.name.trim().length < 2) return;
+      if (String(p.phone).replace(/\D/g, '').length < 10) return;
+      if (!courseVal) return;
+      var when = new Date().toLocaleString('ar-EG');
+      var msg = 'حجز جديد من موقع Codevia\nالاسم: ' + p.name + '\nالموبايل: ' + p.phone +
+        '\nالمطلوب: ' + (p.course || '') + '\nالسعر: ' + price + ' جنيه' +
+        (courseVal.indexOf('rev-') === 0 ? ' للمادة' : ' في الشهر') +
+        '\nملاحظة: ' + (p.note || 'لا يوجد') + '\nوقت الحجز: ' + when;
+      var phoneM = (a.getAttribute('href') || '').match(/wa\.me\/(\d+)/);
+      var url = 'https://wa.me/' + (phoneM ? phoneM[1] : '') + '?text=' + encodeURIComponent(msg);
+      ev.preventDefault();
+      window.open(url, '_blank', 'noopener');
+    }, false);
 
     var tries = 0;
     (function inject() {
