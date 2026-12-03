@@ -38,38 +38,66 @@
         var n = attrs[k].name.toLowerCase();
         if (n.indexOf('on') === 0 || n === 'href' || n === 'src') all[j].removeAttribute(attrs[k].name);
       }
-      if (['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED'].indexOf(all[j].tagName) > -1) {
-        all[j].parentNode.removeChild(all[j]);
-      }
     }
     return box.innerHTML;
   }
 
-  fetch(SB_URL + '/rest/v1/site_content?select=key,value', { headers: HEAD })
-    .then(function (r) { return r.ok ? r.json() : []; })
-    .then(function (rows) {
-      if (!rows || !rows.length) return;
-      var byKey = {};
-      rows.forEach(function (r) { byKey[r.key] = r.value; });
-      MAP.forEach(function (m) {
-        var v = byKey[m[0]];
-        if (v === undefined || v === null || v === '') return;
-        var el = document.querySelector(m[1]);
-        if (!el) return;
-        if (m[2]) el.innerHTML = clean(v); else el.textContent = v;
-      });
-    })
-    .catch(function () {});
+  function applyContent() {
+    fetch(SB_URL + '/rest/v1/site_content?select=key,value', { headers: HEAD })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        if (!rows || !rows.length) return;
+        var byKey = {};
+        rows.forEach(function (r) { byKey[r.key] = r.value; });
+        MAP.forEach(function (m) {
+          var v = byKey[m[0]];
+          if (v === undefined || v === null || v === '') return;
+          var el = document.querySelector(m[1]);
+          if (!el) return;
+          if (m[2]) el.innerHTML = clean(v); else el.textContent = v;
+        });
+      })
+      .catch(function () {});
+  }
 
-  /* ---------- 2. comments ---------- */
-  var listEl = document.getElementById('cv-cmt-list');
-  var emptyEl = document.getElementById('cv-cmt-empty');
-  var formEl = document.getElementById('cv-cmt-form');
-  if (!listEl || !formEl) return;
+  /* ---------- 2. comments section ---------- */
+  var SECTION_HTML =
+    '<div class="cv-wrap">' +
+      '<div class="cv-sec-head cv-rv"><span class="cv-tag cv-mono">[05b] ./comments</span>' +
+        '<h2 class="cv-display">سيب رأيك</h2>' +
+        '<p class="cv-sub">اكتب رأيك في Codevia. الكومنت بيظهر على الموقع بعد ما أحمد يراجعه.</p>' +
+      '</div>' +
+      '<div class="cv-book">' +
+        '<form id="cv-cmt-form" class="cv-form" novalidate>' +
+          '<div class="cv-field"><label for="cv-cmt-name">الاسم <small>(اختياري)</small></label>' +
+            '<input id="cv-cmt-name" maxlength="60" autocomplete="name" placeholder="اسمك" class="cv-in"/></div>' +
+          '<div class="cv-field"><label for="cv-cmt-body">رأيك</label>' +
+            '<textarea id="cv-cmt-body" maxlength="1000" required placeholder="اكتب رأيك هنا..." class="cv-in"></textarea></div>' +
+          '<input id="cv-cmt-web" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"/>' +
+          '<button type="submit" id="cv-cmt-send" class="cv-btn primary">ابعت رأيك</button>' +
+          '<p id="cv-cmt-msg" class="cv-note" role="status"></p>' +
+        '</form>' +
+        '<div><span class="cv-msg-l cv-mono">comments.log</span>' +
+          '<div id="cv-cmt-list" class="cv-quotes"></div>' +
+          '<p id="cv-cmt-empty" class="cv-note">لسه مفيش كومنتات منشورة. كن أول واحد.</p>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+  function buildSection() {
+    var sec = document.createElement('section');
+    sec.id = 'comments';
+    sec.className = 'cv-sec';
+    sec.innerHTML = SECTION_HTML;
+    return sec;
+  }
 
   function esc(s) { return String(s == null ? '' : s); }
 
   function render(rows) {
+    var listEl = document.getElementById('cv-cmt-list');
+    var emptyEl = document.getElementById('cv-cmt-empty');
+    if (!listEl) return;
     listEl.innerHTML = '';
     if (!rows || !rows.length) {
       if (emptyEl) emptyEl.style.display = '';
@@ -97,49 +125,84 @@
     });
   }
 
-  function load() {
+  function loadComments() {
     fetch(SB_URL + '/rest/v1/comments?select=name,body,created_at&approved=eq.true&order=created_at.desc&limit=100', { headers: HEAD })
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(render)
       .catch(function () {});
   }
-  load();
 
-  var msgEl = document.getElementById('cv-cmt-msg');
-  function say(t, ok) {
-    if (!msgEl) return;
-    msgEl.textContent = t;
-    msgEl.style.color = ok ? '' : '#ff8a8a';
+  function wire() {
+    var formEl = document.getElementById('cv-cmt-form');
+    var msgEl = document.getElementById('cv-cmt-msg');
+    if (!formEl || formEl.dataset.wired) return;
+    formEl.dataset.wired = '1';
+
+    function say(t, ok) {
+      if (!msgEl) return;
+      msgEl.textContent = t;
+      msgEl.style.color = ok ? '' : '#ff8a8a';
+    }
+
+    var lastPost = 0;
+    formEl.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var nameEl = document.getElementById('cv-cmt-name');
+      var bodyEl = document.getElementById('cv-cmt-body');
+      var trap = document.getElementById('cv-cmt-web');
+      if (trap && trap.value) return; /* honeypot: silently drop */
+      var name = ((nameEl && nameEl.value) || '').trim().slice(0, 60);
+      var body = ((bodyEl && bodyEl.value) || '').trim();
+      if (body.length < 2) { say('اكتب رأيك الأول.', false); return; }
+      if (body.length > 1000) { say('الرأي طويل أوي، خليه أقل من 1000 حرف.', false); return; }
+      var now = Date.now();
+      if (now - lastPost < 30000) { say('استنى شوية قبل ما تبعت تاني.', false); return; }
+      var btn = document.getElementById('cv-cmt-send');
+      if (btn) { btn.disabled = true; btn.textContent = 'بيبعت...'; }
+      fetch(SB_URL + '/rest/v1/comments', {
+        method: 'POST',
+        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ name: name, body: body })
+      }).then(function (r) {
+        if (!r.ok) throw new Error('http ' + r.status);
+        lastPost = Date.now();
+        formEl.reset();
+        say('وصلنا رأيك. هيظهر على الموقع بعد ما أحمد يراجعه.', true);
+      }).catch(function () {
+        say('حصلت مشكلة في الإرسال. جرب تاني بعد شوية.', false);
+      }).then(function () {
+        if (btn) { btn.disabled = false; btn.textContent = 'ابعت رأيك'; }
+      });
+    });
   }
 
-  var lastPost = 0;
-  formEl.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var name = (document.getElementById('cv-cmt-name') || {}).value || '';
-    var body = (document.getElementById('cv-cmt-body') || {}).value || '';
-    var trap = document.getElementById('cv-cmt-web');
-    if (trap && trap.value) return; /* honeypot filled: silently ignore */
-    name = name.trim().slice(0, 60);
-    body = body.trim();
-    if (body.length < 2) { say('اكتب رأيك الأول.', false); return; }
-    if (body.length > 1000) { say('الرأي طويل أوي، خليه أقل من 1000 حرف.', false); return; }
-    var now = Date.now();
-    if (now - lastPost < 30000) { say('استنى شوية قبل ما تبعت تاني.', false); return; }
-    var btn = document.getElementById('cv-cmt-send');
-    if (btn) { btn.disabled = true; btn.textContent = 'بيبعت...'; }
-    fetch(SB_URL + '/rest/v1/comments', {
-      method: 'POST',
-      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      body: JSON.stringify({ name: name, body: body })
-    }).then(function (r) {
-      if (!r.ok) throw new Error('http ' + r.status);
-      lastPost = Date.now();
-      formEl.reset();
-      say('وصلنا رأيك. هيظهر على الموقع بعد ما أحمد يراجعه.', true);
-    }).catch(function () {
-      say('حصلت مشكلة في الإرسال. جرب تاني بعد شوية.', false);
-    }).then(function () {
-      if (btn) { btn.disabled = false; btn.textContent = 'ابعت رأيك'; }
-    });
-  });
+  function mount() {
+    if (document.getElementById('comments')) return false;
+    var root = document.getElementById('root');
+    if (!root) return false;
+    var footer = root.querySelector('footer');
+    var sec = buildSection();
+    if (footer && footer.parentNode === root) root.insertBefore(sec, footer);
+    else root.appendChild(sec);
+    wire();
+    loadComments();
+    return true;
+  }
+
+  /* the page is a Preact app: it re-renders over the static markup, so keep
+     putting the section back if a re-render drops it */
+  var tries = 0;
+  function ensure() {
+    if (mount()) tries = 0;
+  }
+  ensure();
+  window.addEventListener('load', ensure);
+  setTimeout(ensure, 400);
+  setTimeout(ensure, 1500);
+  var rootEl = document.getElementById('root');
+  if (rootEl && window.MutationObserver) {
+    new MutationObserver(function () { ensure(); }).observe(rootEl, { childList: true });
+  }
+
+  applyContent();
 })();
