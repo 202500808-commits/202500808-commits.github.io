@@ -108,6 +108,7 @@
     '#comments .cv-qm{color:#3ddc84;opacity:.7}' +
     '#comments #cv-cmt-msg{margin-top:10px}' +
     '#comments .cv-form .cv-in{background:#060d0a;border:1px solid #1d2b24;color:#e8f2ec}' +
+    '#cv-extra-courses .cv-cards{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}' +
     '#cv-extra-courses .cv-tease{color:#8aa398;margin:4px 0 18px;font-size:15px;line-height:1.9}' +
     '#cv-extra-courses .cv-card.soon{background:linear-gradient(180deg,rgba(61,220,132,.05),rgba(6,13,10,0))}' +
     '#cv-extra-courses .cv-card.soon .cv-price{align-items:center;gap:10px}' +
