@@ -21,7 +21,7 @@ jobs:
       - name: Build site
         run: |
           mkdir out
-          cp index.html app-*.js app-*.css favicon.svg robots.txt sitemap.xml google*.html out/
+          cp index.html app-*.js app-*.css comments.js admin.html favicon.svg robots.txt sitemap.xml google*.html out/
           for f in bin-*.b64; do n=${f#bin-}; base64 -d "$f" > "out/${n%.b64}"; done
           cat bin-og.png.b64.part* | base64 -d > out/og.png
       - uses: actions/configure-pages@v5
