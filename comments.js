@@ -65,7 +65,7 @@
     '<div class="cv-wrap">' +
       '<div class="cv-sec-head"><span class="cv-tag cv-mono">[05b] ./comments</span>' +
         '<h2 class="cv-display">سيب رأيك</h2>' +
-        '<p class="cv-sub">اكتب رأيك في Codevia. الكومنت بيظهر على الموقع بعد ما أحمد يراجعه.</p>' +
+        '<p class="cv-sub">اكتب رأيك في Codevia. الكومنت بيظهر على الموقع بعد ما البشمهندس يراجعه.</p>' +
       '</div>' +
       '<div class="cv-book">' +
         '<form id="cv-cmt-form" class="cv-form" novalidate>' +
@@ -199,7 +199,7 @@
         if (!r.ok) throw new Error('http ' + r.status);
         lastPost = Date.now();
         formEl.reset();
-        say('وصلنا رأيك. هيظهر على الموقع بعد ما أحمد يراجعه.', true);
+        say('وصلنا رأيك. هيظهر على الموقع بعد ما البشمهندس يراجعه.', true);
       }).catch(function () {
         say('حصلت مشكلة في الإرسال. جرب تاني بعد شوية.', false);
       }).then(function () {
