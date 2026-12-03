@@ -208,6 +208,99 @@
     });
   }
 
+  /* ---------- 3. extra courses added from admin ---------- */
+  function placeCourses(sec) {
+    if (sec.parentNode) return;
+    var courses = document.querySelector('#courses');
+    if (courses && courses.parentNode) courses.parentNode.insertBefore(sec, courses.nextSibling);
+    else document.body.appendChild(sec);
+  }
+
+  function renderCourses(rows) {
+    var sec = document.getElementById('cv-extra-courses');
+    if (!sec) {
+      sec = document.createElement('section');
+      sec.id = 'cv-extra-courses';
+      sec.className = 'cv-sec';
+      sec.innerHTML = '<div class="cv-wrap"><div class="cv-sec-head">' +
+        '<span class="cv-tag cv-mono">[01b] ./courses+</span>' +
+        '<h2 class="cv-display">كورسات زيادة</h2></div>' +
+        '<div class="cv-cards" id="cv-extra-grid"></div></div>';
+    }
+    var grid = sec.querySelector('#cv-extra-grid');
+    grid.innerHTML = '';
+    rows.forEach(function (c) {
+      var art = document.createElement('article');
+      art.className = 'cv-card';
+      var top = document.createElement('div');
+      top.className = 'cv-card-top cv-mono';
+      var num = document.createElement('span');
+      num.textContent = '+';
+      var tag = document.createElement('span');
+      tag.textContent = '/' + String(c.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 12);
+      top.appendChild(num); top.appendChild(tag);
+      var name = document.createElement('h3');
+      name.className = 'cv-name';
+      name.textContent = c.title || '';
+      art.appendChild(top); art.appendChild(name);
+      if (c.note) {
+        var note = document.createElement('p');
+        note.className = 'cv-body';
+        note.textContent = c.note;
+        art.appendChild(note);
+      }
+      if (c.duration) {
+        var dur = document.createElement('p');
+        dur.className = 'cv-dur';
+        var bdi = document.createElement('bdi');
+        bdi.textContent = c.duration;
+        dur.appendChild(document.createTextNode('المدة: '));
+        dur.appendChild(bdi);
+        art.appendChild(dur);
+      }
+      if (c.price) {
+        var price = document.createElement('div');
+        price.className = 'cv-price';
+        var strong = document.createElement('strong');
+        var num2 = document.createElement('bdi');
+        num2.textContent = c.price;
+        strong.appendChild(num2);
+        var unit = document.createElement('span');
+        unit.textContent = 'جنيه في الشهر';
+        price.appendChild(strong); price.appendChild(unit);
+        art.appendChild(price);
+      }
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cv-btn primary';
+      btn.textContent = 'احجز';
+      btn.addEventListener('click', function () {
+        var book = document.getElementById('book');
+        if (book) book.scrollIntoView({ behavior: 'smooth' });
+      });
+      art.appendChild(btn);
+      grid.appendChild(art);
+    });
+    placeCourses(sec);
+  }
+
+  function loadExtraCourses() {
+    fetch(SB_URL + '/rest/v1/extra_courses?select=title,price,duration,note&visible=eq.true&order=sort.asc,created_at.asc', { headers: HEAD })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) { if (rows && rows.length) renderCourses(rows); })
+      .catch(function () {});
+  }
+
+  var courseWatcher = null;
+  function watchCourses() {
+    if (courseWatcher) return;
+    courseWatcher = new MutationObserver(function () {
+      var sec = document.getElementById('cv-extra-courses');
+      if (sec && !sec.parentNode) placeCourses(sec);
+    });
+    courseWatcher.observe(document.body, { childList: true, subtree: true });
+  }
+
   function mount() {
     if (document.getElementById('comments')) return false;
     injectStyle();
@@ -215,6 +308,8 @@
     document.body.appendChild(sec);
     wire();
     loadComments();
+    loadExtraCourses();
+    watchCourses();
     return true;
   }
 
