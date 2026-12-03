@@ -146,6 +146,37 @@
     el.textContent = v;
   }
 
+  var CONTENT = {};
+  var PRICE_KEY = { python: 'c1_price', cpp: 'c2_price', java: 'c3_price', 'web-front': 'c4_price', 'web-back': 'c4_price' };
+
+  function priceFor(courseValue) {
+    if (!courseValue) return '';
+    if (courseValue.indexOf('rev-') === 0) return CONTENT['reviews_price'] || '';
+    var k = PRICE_KEY[courseValue];
+    return k ? (CONTENT[k] || '') : '';
+  }
+
+  function syncStructuredData() {
+    try {
+      var tag = document.querySelector('script[type="application/ld+json"]');
+      if (!tag) return;
+      var data = JSON.parse(tag.textContent);
+      var map = { 'كورس Python': 'c1_price', 'كورس C++': 'c2_price', 'كورس Java': 'c3_price', 'كورس Web Development': 'c4_price' };
+      var graph = data['@graph'] || [];
+      graph.forEach(function (node) {
+        var items = node.hasOfferCatalog && node.hasOfferCatalog.itemListElement;
+        if (!items) return;
+        items.forEach(function (offer) {
+          var name = offer.itemOffered && offer.itemOffered.name;
+          var key = map[name];
+          var v = key ? CONTENT[key] : null;
+          if (v && !isNaN(parseInt(v, 10))) offer.price = parseInt(v, 10);
+        });
+      });
+      tag.textContent = JSON.stringify(data);
+    } catch (e) {}
+  }
+
   function applyContent() {
     fetch(SB_URL + '/rest/v1/site_content?select=key,value', { headers: HEAD })
       .then(function (r) { return r.ok ? r.json() : []; })
@@ -153,7 +184,9 @@
         if (!rows || !rows.length) return;
         var byKey = {};
         rows.forEach(function (r) { byKey[r.key] = r.value; });
+        CONTENT = byKey;
         SITE.forEach(function (f) { applyField(f, byKey[f[0]]); });
+        syncStructuredData();
         var wa = byKey['contact_wa'];
         if (wa) {
           var digits = String(wa).replace(/[^0-9]/g, '');
@@ -427,8 +460,30 @@
   }
 
   /* ---------- 4. visits + bookings ---------- */
+  function deviceInfo() {
+    var ua = navigator.userAgent || '';
+    var dev = 'كمبيوتر';
+    if (/iPad|Tablet/i.test(ua)) dev = 'تابلت';
+    else if (/Mobi|Android|iPhone/i.test(ua)) dev = 'موبايل';
+    var os = '';
+    if (/iPhone|iPad|iOS/i.test(ua)) os = 'iOS';
+    else if (/Android/i.test(ua)) os = 'Android';
+    else if (/Mac OS X/i.test(ua)) os = 'Mac';
+    else if (/Windows/i.test(ua)) os = 'Windows';
+    else if (/Linux/i.test(ua)) os = 'Linux';
+    return dev + (os ? ' · ' + os : '');
+  }
+
+  function regionInfo() {
+    try {
+      var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      return tz.replace('_', ' ');
+    } catch (e) { return ''; }
+  }
+
   function trackHit() {
     try {
+      if (localStorage.getItem('cv_admin_device') === '1') return;
       if (sessionStorage.getItem('cv_hit')) return;
       sessionStorage.setItem('cv_hit', '1');
     } catch (e) {}
@@ -436,7 +491,7 @@
       fetch(SB_URL + '/rest/v1/site_hits', {
         method: 'POST',
         headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-        body: JSON.stringify({ path: location.pathname })
+        body: JSON.stringify({ path: location.pathname || '/', device: deviceInfo(), region: regionInfo() })
       }).catch(function () {});
     } catch (e) {}
   }
@@ -461,6 +516,18 @@
       if (hp && hp.value) return;
       var p = bookingPayload();
       if (!p.name || !p.phone) return;
+      var selEl = document.getElementById('cv-course');
+      var courseVal = selEl ? selEl.value : '';
+      var price = priceFor(courseVal);
+      if (price) {
+        var when = new Date().toLocaleString('ar-EG');
+        var msg = 'حجز جديد من موقع Codevia\nالاسم: ' + p.name + '\nالموبايل: ' + p.phone +
+          '\nالمطلوب: ' + (p.course || '') + '\nالسعر: ' + price + ' جنيه' +
+          (courseVal.indexOf('rev-') === 0 ? ' للمادة' : ' في الشهر') +
+          '\nملاحظة: ' + (p.note || 'لا يوجد') + '\nوقت الحجز: ' + when;
+        var phoneM = (a.getAttribute('href') || '').match(/wa\.me\/(\d+)/);
+        a.setAttribute('href', 'https://wa.me/' + (phoneM ? phoneM[1] : '') + '?text=' + encodeURIComponent(msg));
+      }
       try {
         var last = parseInt(localStorage.getItem('cv_bk_ts') || '0', 10);
         if (Date.now() - last < 30000) return;
