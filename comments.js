@@ -320,6 +320,75 @@
       .catch(function () {});
   }
 
+  /* ---------- 4. visits + bookings ---------- */
+  function trackHit() {
+    try {
+      if (sessionStorage.getItem('cv_hit')) return;
+      sessionStorage.setItem('cv_hit', '1');
+    } catch (e) {}
+    try {
+      fetch(SB_URL + '/rest/v1/site_hits', {
+        method: 'POST',
+        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ path: location.pathname })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function bookingPayload() {
+    var val = function (id) { var el = document.getElementById(id); return el ? el.value : ''; };
+    var sel = document.getElementById('cv-course');
+    var course = '';
+    if (sel && sel.selectedIndex > -1) course = sel.options[sel.selectedIndex].text || '';
+    return { name: (val('cv-name') || '').trim(), phone: (val('cv-phone') || '').trim(), course: course, note: (val('cv-note') || '').trim() };
+  }
+
+  function wireBooking() {
+    if (window.__cvBkWired) return;
+    window.__cvBkWired = 1;
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      var a = t && t.closest ? t.closest('a[href*="wa.me"]') : null;
+      var book = document.getElementById('book');
+      if (!a || !book || !book.contains(a)) return;
+      var hp = document.getElementById('cv-hp');
+      if (hp && hp.value) return;
+      var p = bookingPayload();
+      if (!p.name || !p.phone) return;
+      try {
+        var last = parseInt(localStorage.getItem('cv_bk_ts') || '0', 10);
+        if (Date.now() - last < 30000) return;
+        localStorage.setItem('cv_bk_ts', String(Date.now()));
+      } catch (e) {}
+      try {
+        fetch(SB_URL + '/rest/v1/bookings', {
+          method: 'POST',
+          keepalive: true,
+          headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify(p)
+        }).catch(function () {});
+      } catch (e) {}
+    }, true);
+
+    var tries = 0;
+    (function inject() {
+      var form = document.querySelector('#book .cv-form');
+      if (form && !document.getElementById('cv-hp')) {
+        var hp = document.createElement('input');
+        hp.type = 'text';
+        hp.id = 'cv-hp';
+        hp.name = 'company';
+        hp.setAttribute('tabindex', '-1');
+        hp.setAttribute('autocomplete', 'off');
+        hp.setAttribute('aria-hidden', 'true');
+        hp.style.cssText = 'position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+        form.appendChild(hp);
+        return;
+      }
+      if (tries++ < 20) setTimeout(inject, 1000);
+    })();
+  }
+
   var courseWatcher = null;
   function watchCourses() {
     if (courseWatcher) return;
@@ -339,6 +408,8 @@
     loadComments();
     loadExtraCourses();
     watchCourses();
+    trackHit();
+    wireBooking();
     return true;
   }
 
