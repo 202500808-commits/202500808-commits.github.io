@@ -84,6 +84,28 @@
       '</div>' +
     '</div>';
 
+
+  var CSS =
+    '#comments{overflow-x:hidden}' +
+    '#comments .cv-book{display:block}' +
+    '#comments h2.cv-display{color:#e8f2ec}' +
+    '#comments .cv-sub{color:#8aa398}' +
+    '#comments .cv-quotes{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}' +
+    '#comments .cv-quote{background:#0b1310;border:1px solid #1d2b24;border-radius:14px;padding:14px 16px;margin:0;max-width:100%}' +
+    '#comments .cv-quote blockquote{color:#d7e6dd;margin:0;font-size:15px;line-height:1.9;word-break:break-word}' +
+    '#comments .cv-quote figcaption{margin-top:10px}' +
+    '#comments .cv-quote figcaption strong{color:#3ddc84;font-size:13px}' +
+    '#comments .cv-qm{color:#3ddc84;opacity:.7}' +
+    '#comments #cv-cmt-msg{margin-top:10px}' +
+    '#comments .cv-form .cv-in{background:#060d0a;border:1px solid #1d2b24;color:#e8f2ec}';
+  function injectStyle() {
+    if (document.getElementById('cv-cmt-style')) return;
+    var st = document.createElement('style');
+    st.id = 'cv-cmt-style';
+    st.textContent = CSS;
+    document.head.appendChild(st);
+  }
+
   function buildSection() {
     var sec = document.createElement('section');
     sec.id = 'comments';
@@ -178,6 +200,7 @@
 
   function mount() {
     if (document.getElementById('comments')) return false;
+    injectStyle();
     var sec = buildSection();
     document.body.appendChild(sec);
     wire();
