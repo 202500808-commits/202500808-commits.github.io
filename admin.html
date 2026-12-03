@@ -82,7 +82,7 @@ button:disabled{opacity:.6;cursor:default}
     <div id="view-content">
       <div class="card">
         <h2>نصوص الموقع</h2>
-        <p class="mut">عدّل أي خانة واضغط حفظ. التعديل بيظهر على الموقع فورًا، ومحتاجش ريفريش للموقع كله.</p>
+        <p class="mut">عدّل أي خانة واضغط حفظ. التعديل بيظهر على الموقع فورًا من غير ريفريش. الخانة الفاضية معناها: سيبها زي ما هي (القيمة الحالية مكتوبة باهت جوه الخانة).</p>
         <div id="fields"></div>
         <div class="row" style="margin-top:16px">
           <button id="save-content">حفظ التعديلات</button>
@@ -458,10 +458,16 @@ button:disabled{opacity:.6;cursor:default}
 
   $('save-content').addEventListener('click',function(){
     var rows=[];
+    var blanks=[];
     FIELDS.forEach(function(f){
       var el=fieldEls[f[0]]; if(!el) return;
-      rows.push({key:f[0],value:el.value});
+      var v=(el.value||'').trim();
+      if(!v){ blanks.push(f[1]); return; }
+      rows.push({key:f[0],value:v});
     });
+    if(blanks.length){
+      if(!confirm('الخانات الفاضية دي هتفضل زي ما هي على الموقع (مش هتتمسح):\n'+blanks.slice(0,6).join('، ')+(blanks.length>6?' و'+(blanks.length-6)+' كمان':''))){ return; }
+    }
     var btn=this; btn.disabled=true;
     apiFetch(SB+'/rest/v1/site_content',{
       method:'POST',
