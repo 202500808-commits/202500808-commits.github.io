@@ -107,7 +107,15 @@
     '#comments .cv-quote figcaption strong{color:#3ddc84;font-size:13px}' +
     '#comments .cv-qm{color:#3ddc84;opacity:.7}' +
     '#comments #cv-cmt-msg{margin-top:10px}' +
-    '#comments .cv-form .cv-in{background:#060d0a;border:1px solid #1d2b24;color:#e8f2ec}';
+    '#comments .cv-form .cv-in{background:#060d0a;border:1px solid #1d2b24;color:#e8f2ec}' +
+    '#cv-extra-courses .cv-tease{color:#8aa398;margin:4px 0 18px;font-size:15px;line-height:1.9}' +
+    '#cv-extra-courses .cv-card.soon{background:linear-gradient(180deg,rgba(61,220,132,.05),rgba(6,13,10,0))}' +
+    '#cv-extra-courses .cv-card.soon .cv-price{align-items:center;gap:10px}' +
+    '#cv-extra-courses .cv-lock{color:#3ddc84;filter:blur(4px);opacity:.5;user-select:none}' +
+    '#cv-extra-courses .cv-soon{color:#3ddc84;font-size:13px;letter-spacing:.12em;text-transform:uppercase}' +
+    '#cv-extra-courses .cv-cur{display:inline-block;width:8px;height:14px;background:#3ddc84;margin-inline-start:6px;vertical-align:-2px;animation:cvblink 1.1s steps(1) infinite}' +
+    '#cv-extra-courses .cv-btn.soon{opacity:.6;cursor:default;background:transparent;border:1px dashed #1d2b24;color:#8aa398}' +
+    '@keyframes cvblink{0%,49%{opacity:1}50%,100%{opacity:0}}';
   function injectStyle() {
     if (document.getElementById('cv-cmt-style')) return;
     var st = document.createElement('style');
@@ -224,7 +232,8 @@
       sec.className = 'cv-sec';
       sec.innerHTML = '<div class="cv-wrap"><div class="cv-sec-head">' +
         '<span class="cv-tag cv-mono">[01b] ./courses+</span>' +
-        '<h2 class="cv-display">كورسات زيادة</h2></div>' +
+        '<h2 class="cv-display">Dropping soon</h2>' +
+        '<p class="cv-sub cv-tease">حاجة كبيرة جاية… خليك قريب <span class="cv-cur"></span></p></div>' +
         '<div class="cv-cards" id="cv-extra-grid"></div></div>';
     }
     var grid = sec.querySelector('#cv-extra-grid');
@@ -258,9 +267,11 @@
         dur.appendChild(bdi);
         art.appendChild(dur);
       }
-      if (c.price) {
-        var price = document.createElement('div');
-        price.className = 'cv-price';
+      var isSoon = !String(c.price == null ? '' : c.price).trim();
+      if (isSoon) art.classList.add('soon');
+      var price = document.createElement('div');
+      price.className = 'cv-price';
+      if (!isSoon) {
         var strong = document.createElement('strong');
         var num2 = document.createElement('bdi');
         num2.textContent = c.price;
@@ -268,16 +279,34 @@
         var unit = document.createElement('span');
         unit.textContent = 'جنيه في الشهر';
         price.appendChild(strong); price.appendChild(unit);
-        art.appendChild(price);
+      } else {
+        var lock = document.createElement('strong');
+        lock.className = 'cv-lock';
+        lock.setAttribute('aria-hidden', 'true');
+        lock.textContent = '000';
+        var soon = document.createElement('span');
+        soon.className = 'cv-soon cv-mono';
+        soon.appendChild(document.createTextNode('Dropping soon'));
+        var cur = document.createElement('span');
+        cur.className = 'cv-cur';
+        soon.appendChild(cur);
+        price.appendChild(lock); price.appendChild(soon);
       }
+      art.appendChild(price);
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'cv-btn primary';
-      btn.textContent = 'احجز';
-      btn.addEventListener('click', function () {
-        var book = document.getElementById('book');
-        if (book) book.scrollIntoView({ behavior: 'smooth' });
-      });
+      if (isSoon) {
+        btn.className = 'cv-btn soon';
+        btn.disabled = true;
+        btn.textContent = 'خليك متابع';
+      } else {
+        btn.className = 'cv-btn primary';
+        btn.textContent = 'احجز';
+        btn.addEventListener('click', function () {
+          var book = document.getElementById('book');
+          if (book) book.scrollIntoView({ behavior: 'smooth' });
+        });
+      }
       art.appendChild(btn);
       grid.appendChild(art);
     });
