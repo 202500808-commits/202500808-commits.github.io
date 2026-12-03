@@ -63,7 +63,7 @@
   /* ---------- 2. comments section ---------- */
   var SECTION_HTML =
     '<div class="cv-wrap">' +
-      '<div class="cv-sec-head cv-rv"><span class="cv-tag cv-mono">[05b] ./comments</span>' +
+      '<div class="cv-sec-head"><span class="cv-tag cv-mono">[05b] ./comments</span>' +
         '<h2 class="cv-display">سيب رأيك</h2>' +
         '<p class="cv-sub">اكتب رأيك في Codevia. الكومنت بيظهر على الموقع بعد ما أحمد يراجعه.</p>' +
       '</div>' +
@@ -87,6 +87,16 @@
 
   var CSS =
     '#comments{overflow-x:hidden}' +
+    '#comments .cv-sec-head{opacity:1!important;transform:none!important}' +
+    '#comments .cv-tag{color:#3ddc84}' +
+    '#comments .cv-field label{color:#a7c2b4;font-size:14px;display:block;margin-bottom:8px}' +
+    '#comments .cv-field label small{color:#6f8a7d;font-size:12px}' +
+    '#comments .cv-note{color:#8aa398}' +
+    '#comments .cv-in::placeholder{color:#5d7a6c;opacity:1}' +
+    '#comments textarea.cv-in{min-height:120px;resize:vertical}' +
+    '#comments .cv-msg-l{color:#3ddc84}' +
+    '#comments .cv-book>div+div{margin-top:36px}' +
+    '#comments .cv-msg-l{color:#3ddc84;letter-spacing:.06em;margin-bottom:10px}' +
     '#comments .cv-book{display:block}' +
     '#comments h2.cv-display{color:#e8f2ec}' +
     '#comments .cv-sub{color:#8aa398}' +
