@@ -73,6 +73,7 @@ button:disabled{opacity:.6;cursor:default}
     <div class="tabs">
       <button id="tab-content" class="on">المحتوى</button>
       <button id="tab-comments">الكومنتات <span id="pending-count" class="badge hide">0</span></button>
+      <button id="tab-courses">كورسات زيادة</button>
     </div>
 
     <div id="view-content">
@@ -99,6 +100,35 @@ button:disabled{opacity:.6;cursor:default}
         <div id="approved-list"></div>
       </div>
       <div id="comments-msg" class="msg"></div>
+    </div>
+
+    <div id="view-courses" class="hide">
+      <div class="card">
+        <h2>كورسات زيادة</h2>
+        <p class="mut">اكتب اسم الكورس والسعر والمدة، واضغط إضافة. بيظهر على الموقع في قسم "كورسات زيادة" بعد الأربع كورسات الأساسية.</p>
+        <label for="nc-title">اسم الكورس</label>
+        <input id="nc-title" placeholder="مثال: كورس Flutter">
+        <div class="row" style="margin-top:12px;align-items:flex-end">
+          <div style="flex:1">
+            <label for="nc-price">السعر (جنيه/شهر)</label>
+            <input id="nc-price" inputmode="numeric" placeholder="600">
+          </div>
+          <div style="flex:1">
+            <label for="nc-duration">المدة</label>
+            <input id="nc-duration" placeholder="6 شهور">
+          </div>
+        </div>
+        <label for="nc-note">سطر توضيحي (اختياري)</label>
+        <input id="nc-note" placeholder="مثال: مسارين: أساسيات ومتقدم">
+        <div class="row" style="margin-top:16px">
+          <button id="add-course">إضافة الكورس</button>
+        </div>
+        <div id="course-msg" class="msg"></div>
+      </div>
+      <div class="card">
+        <h2>الكورسات المضافة</h2>
+        <div id="course-list"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -285,15 +315,67 @@ button:disabled{opacity:.6;cursor:default}
     }).catch(function(){ say($('comments-msg'),'الحذف فشل.',false); });
   }
 
-  $('tab-content').addEventListener('click',function(){
-    this.classList.add('on'); $('tab-comments').classList.remove('on');
-    $('view-content').classList.remove('hide'); $('view-comments').classList.add('hide');
-  });
-  $('tab-comments').addEventListener('click',function(){
-    this.classList.add('on'); $('tab-content').classList.remove('on');
-    $('view-comments').classList.remove('hide'); $('view-content').classList.add('hide');
-    loadComments();
-  });
+  function loadCourses(){
+    fetch(SB+'/rest/v1/extra_courses?select=id,title,price,duration,note,visible&order=sort.asc,created_at.asc',{headers:authHeaders()})
+      .then(function(r){return r.ok?r.json():[];})
+      .then(function(rows){
+        var list=$('course-list'); if(!list) return;
+        list.innerHTML='';
+        if(!(rows||[]).length){ list.appendChild(h('p','mut','مفيش كورسات مضافة لسه.')); return; }
+        (rows||[]).forEach(function(c){
+          var box=h('div','cmt');
+          var meta=h('div','meta');
+          meta.textContent=(c.title||'')+(c.price?' · '+c.price+' جنيه/شهر':'')+(c.duration?' · '+c.duration:'');
+          box.appendChild(meta);
+          if(c.note) box.appendChild(h('div','body',c.note));
+          var row=h('div','row'); row.style.marginTop='10px';
+          var del=h('button','danger','حذف');
+          del.onclick=function(){delCourse(c.id);};
+          row.appendChild(del); box.appendChild(row);
+          list.appendChild(box);
+        });
+      }).catch(function(){});
+  }
+
+  function addCourse(){
+    var title=($('nc-title').value||'').trim();
+    if(title.length<2){ say($('course-msg'),'اكتب اسم الكورس الأول.',false); return; }
+    var body={title:title,price:($('nc-price').value||'').trim(),duration:($('nc-duration').value||'').trim(),note:($('nc-note').value||'').trim(),visible:true};
+    var btn=$('add-course'); btn.disabled=true;
+    fetch(SB+'/rest/v1/extra_courses',{
+      method:'POST',
+      headers:authHeaders({Prefer:'return=minimal'}),
+      body:JSON.stringify(body)
+    }).then(function(r){ if(!r.ok) throw new Error(r.status);
+      $('nc-title').value=''; $('nc-price').value=''; $('nc-duration').value=''; $('nc-note').value='';
+      say($('course-msg'),'اتضاف. افتح الموقع وشوفه.',true); loadCourses();
+    }).catch(function(){ say($('course-msg'),'الإضافة فشلت. جرب تاني.',false); })
+      .then(function(){ btn.disabled=false; });
+  }
+
+  function delCourse(id){
+    if(!confirm('متأكد تحذف الكورس ده؟')) return;
+    fetch(SB+'/rest/v1/extra_courses?id=eq.'+id,{method:'DELETE',headers:authHeaders({Prefer:'return=minimal'})})
+    .then(function(r){ if(!r.ok) throw new Error(r.status);
+      say($('course-msg'),'اتحذف.',true); loadCourses();
+    }).catch(function(){ say($('course-msg'),'الحذف فشل.',false); });
+  }
+
+  $('add-course').addEventListener('click',addCourse);
+
+  function showTab(which){
+    ['content','comments','courses'].forEach(function(k){
+      var v=$('view-'+k), t=$('tab-'+k);
+      if(!v||!t) return;
+      if(k===which){ v.classList.remove('hide'); t.classList.add('on'); }
+      else { v.classList.add('hide'); t.classList.remove('on'); }
+    });
+  }
+
+  $('tab-courses').addEventListener('click',function(){ showTab('courses'); loadCourses(); });
+
+  $('tab-content').addEventListener('click',function(){ showTab('content'); });
+  $('tab-comments').addEventListener('click',function(){ showTab('comments'); loadComments(); });
 
   if(token){ showPanel(); } else { showLogin(); }
 })();
