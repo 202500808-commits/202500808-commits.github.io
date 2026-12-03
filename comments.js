@@ -178,31 +178,20 @@
 
   function mount() {
     if (document.getElementById('comments')) return false;
-    var root = document.getElementById('root');
-    if (!root) return false;
-    var footer = root.querySelector('footer');
     var sec = buildSection();
-    if (footer && footer.parentNode === root) root.insertBefore(sec, footer);
-    else root.appendChild(sec);
+    document.body.appendChild(sec);
     wire();
     loadComments();
     return true;
   }
 
-  /* the page is a Preact app: it re-renders over the static markup, so keep
-     putting the section back if a re-render drops it */
-  var tries = 0;
-  function ensure() {
-    if (mount()) tries = 0;
-  }
+  /* the page is a Preact app that re-renders inside #root, so the comments
+     section lives at the end of <body>, outside the app's control */
+  function ensure() { mount(); }
   ensure();
   window.addEventListener('load', ensure);
-  setTimeout(ensure, 400);
-  setTimeout(ensure, 1500);
-  var rootEl = document.getElementById('root');
-  if (rootEl && window.MutationObserver) {
-    new MutationObserver(function () { ensure(); }).observe(rootEl, { childList: true });
-  }
+  setTimeout(ensure, 600);
+  setTimeout(ensure, 2000);
 
   applyContent();
 })();
