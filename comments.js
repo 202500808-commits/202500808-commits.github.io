@@ -5,26 +5,94 @@
   var HEAD = { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY };
 
   /* ---------- 1. editable content ---------- */
-  var MAP = [
-    ['hero_kicker', '.cv-kicker', 0],
-    ['hero_title', '.cv-hero-copy h1.cv-display', 1],
-    ['hero_lead', '.cv-lead', 0],
-    ['courses_heading', '#courses h2.cv-display', 0],
-    ['c1_price', '#courses .cv-card:nth-child(1) .cv-price strong', 0],
-    ['c2_price', '#courses .cv-card:nth-child(2) .cv-price strong', 0],
-    ['c3_price', '#courses .cv-card:nth-child(3) .cv-price strong', 0],
-    ['c4_price', '#courses .cv-card:nth-child(4) .cv-price strong', 0],
-    ['c1_dur', '#courses .cv-card:nth-child(1) .cv-dur bdi', 0],
-    ['c2_dur', '#courses .cv-card:nth-child(2) .cv-dur bdi', 0],
-    ['c3_dur', '#courses .cv-card:nth-child(3) .cv-dur bdi', 0],
-    ['c4_dur', '#courses .cv-card:nth-child(4) .cv-dur bdi', 0],
-    ['reviews_heading', '.cv-rev h2.cv-display', 0],
-    ['reviews_sub', '.cv-rev .cv-sub', 0],
-    ['reviews_price', '.cv-rev-price strong', 0],
-    ['booking_sub', '#book .cv-sub', 0],
-    ['pay_number', '.cv-paynum', 0],
-    ['about_text', '#about .cv-body', 0]
+  var SITE = [
+    ["logo_text", "اسم الموقع في اللوجو", ".cv-logo", "logo", "الهيدر"],
+    ["nav_cta", "زرار (احجز) فوق", ".cv-top .cv-pill", "text", "الهيدر"],
+    ["hero_kicker", "السطر الصغير فوق العنوان", ".cv-kicker", "text", "الهيدر"],
+    ["hero_title", "العنوان الرئيسي", ".cv-hero-copy h1.cv-display", "html", "الهيدر"],
+    ["hero_lead", "السطر تحت العنوان", ".cv-lead", "text", "الهيدر"],
+    ["hero_cta1", "زرار احجز مقعدك", ".cv-cta-row .cv-btn.primary", "text", "الهيدر"],
+    ["hero_cta2", "زرار الكورسات", ".cv-cta-row .cv-btn.ghost", "text", "الهيدر"],
+    ["term_cmd", "سطر التيرمنال", ".cv-typed .cmd", "cmd", "الهيدر"],
+    ["courses_tag", "تاج قسم الكورسات", "#courses .cv-tag", "text", "الكورسات"],
+    ["courses_heading", "عنوان قسم الكورسات", "#courses h2.cv-display", "text", "الكورسات"],
+    ["c1_name", "اسم كورس 1", "#courses .cv-card:nth-child(1) .cv-name", "text", "الكورسات"],
+    ["c1_ar", "الاسم العربي كورس 1", "#courses .cv-card:nth-child(1) .cv-ar", "text", "الكورسات"],
+    ["c1_body", "وصف كورس 1", "#courses .cv-card:nth-child(1) .cv-body", "text", "الكورسات"],
+    ["c1_dur", "مدة كورس 1", "#courses .cv-card:nth-child(1) .cv-dur bdi", "text", "الكورسات"],
+    ["c1_price", "سعر كورس 1", "#courses .cv-card:nth-child(1) .cv-price strong", "text", "الكورسات"],
+    ["c1_btn", "زرار كورس 1", "#courses .cv-card:nth-child(1) .cv-btn", "text", "الكورسات"],
+    ["c2_name", "اسم كورس 2", "#courses .cv-card:nth-child(2) .cv-name", "text", "الكورسات"],
+    ["c2_ar", "الاسم العربي كورس 2", "#courses .cv-card:nth-child(2) .cv-ar", "text", "الكورسات"],
+    ["c2_body", "وصف كورس 2", "#courses .cv-card:nth-child(2) .cv-body", "text", "الكورسات"],
+    ["c2_dur", "مدة كورس 2", "#courses .cv-card:nth-child(2) .cv-dur bdi", "text", "الكورسات"],
+    ["c2_price", "سعر كورس 2", "#courses .cv-card:nth-child(2) .cv-price strong", "text", "الكورسات"],
+    ["c2_btn", "زرار كورس 2", "#courses .cv-card:nth-child(2) .cv-btn", "text", "الكورسات"],
+    ["c3_name", "اسم كورس 3", "#courses .cv-card:nth-child(3) .cv-name", "text", "الكورسات"],
+    ["c3_ar", "الاسم العربي كورس 3", "#courses .cv-card:nth-child(3) .cv-ar", "text", "الكورسات"],
+    ["c3_body", "وصف كورس 3", "#courses .cv-card:nth-child(3) .cv-body", "text", "الكورسات"],
+    ["c3_dur", "مدة كورس 3", "#courses .cv-card:nth-child(3) .cv-dur bdi", "text", "الكورسات"],
+    ["c3_price", "سعر كورس 3", "#courses .cv-card:nth-child(3) .cv-price strong", "text", "الكورسات"],
+    ["c3_btn", "زرار كورس 3", "#courses .cv-card:nth-child(3) .cv-btn", "text", "الكورسات"],
+    ["c4_name", "اسم كورس 4", "#courses .cv-card:nth-child(4) .cv-name", "text", "الكورسات"],
+    ["c4_ar", "الاسم العربي كورس 4", "#courses .cv-card:nth-child(4) .cv-ar", "text", "الكورسات"],
+    ["c4_body", "وصف كورس 4", "#courses .cv-card:nth-child(4) .cv-body", "text", "الكورسات"],
+    ["c4_dur", "مدة كورس 4", "#courses .cv-card:nth-child(4) .cv-dur bdi", "text", "الكورسات"],
+    ["c4_price", "سعر كورس 4", "#courses .cv-card:nth-child(4) .cv-price strong", "text", "الكورسات"],
+    ["c4_btn1", "زرار كورس 4 (Front)", "#courses .cv-card:nth-child(4) .cv-two .cv-btn:nth-child(1)", "text", "الكورسات"],
+    ["c4_btn2", "زرار كورس 4 (Back)", "#courses .cv-card:nth-child(4) .cv-two .cv-btn:nth-child(2)", "text", "الكورسات"],
+    ["paylink_text", "لينك الدفع تحت الكورسات", ".cv-paylink a", "text", "الكورسات"],
+    ["reviews_tag", "تاج قسم المراجعات", ".cv-rev .cv-tag", "text", "المراجعات"],
+    ["reviews_heading", "عنوان المراجعات", ".cv-rev h2.cv-display", "text", "المراجعات"],
+    ["reviews_sub", "وصف المراجعات", ".cv-rev .cv-sub", "html", "المراجعات"],
+    ["reviews_price", "سعر المادة", ".cv-rev-price strong", "text", "المراجعات"],
+    ["why_tag", "تاج قسم المميزات", "closest:.cv-why|.cv-tag", "text", "المميزات"],
+    ["why_title", "عنوان قسم المميزات", "closest:.cv-why|h2.cv-display", "text", "المميزات"],
+    ["why_n1", "رقم 1", ".cv-why div:nth-child(1) .n", "text", "المميزات"],
+    ["why_l1", "وصف 1", ".cv-why div:nth-child(1) p", "text", "المميزات"],
+    ["why_n2", "رقم 2", ".cv-why div:nth-child(2) .n", "text", "المميزات"],
+    ["why_l2", "وصف 2", ".cv-why div:nth-child(2) p", "text", "المميزات"],
+    ["why_n3", "رقم 3", ".cv-why div:nth-child(3) .n", "text", "المميزات"],
+    ["why_l3", "وصف 3", ".cv-why div:nth-child(3) p", "text", "المميزات"],
+    ["why_n4", "رقم 4", ".cv-why div:nth-child(4) .n", "text", "المميزات"],
+    ["why_l4", "وصف 4", ".cv-why div:nth-child(4) p", "text", "المميزات"],
+    ["teacher_tag", "تاج كارت المدرب", "within:.cv-teacher|.cv-tag", "text", "المدرب"],
+    ["teacher_first", "السطر الإنجليزي فوق الاسم", "within:.cv-teacher|.cv-first", "text", "المدرب"],
+    ["teacher_name1", "الاسم الأول (AHMED)", "within:.cv-teacher|.cv-name3 span:first-child", "text", "المدرب"],
+    ["teacher_name2", "الاسم الأخير (NASR)", "within:.cv-teacher|.cv-name3 span.o", "text", "المدرب"],
+    ["teacher_bio", "نبذة المدرب", "within:.cv-teacher|.cv-who p:last-child", "text", "المدرب"],
+    ["teacher_caption", "الكابشن على الصورة", "within:.cv-teacher|.cv-pic .cap", "text", "المدرب"],
+    ["teacher_photo", "صورة المدرب (لينك صورة)", "within:.cv-teacher|.cv-photo", "src", "المدرب"],
+    ["book_tag", "تاج قسم الحجز", "within:#book|.cv-tag", "text", "الحجز"],
+    ["book_title", "عنوان قسم الحجز", "within:#book|h2.cv-display", "text", "الحجز"],
+    ["booking_sub", "وصف قسم الحجز", "within:#book|.cv-sub", "html", "الحجز"],
+    ["book_l_name", "عنوان خانة الاسم", "within:#book|label[for=cv-name]", "text", "الحجز"],
+    ["book_ph_name", "نص خانة الاسم", "within:#book|#cv-name", "ph", "الحجز"],
+    ["book_l_phone", "عنوان خانة الموبايل", "within:#book|label[for=cv-phone]", "text", "الحجز"],
+    ["book_ph_phone", "نص خانة الموبايل", "within:#book|#cv-phone", "ph", "الحجز"],
+    ["book_l_course", "عنوان خانة الكورس", "within:#book|label[for=cv-course]", "text", "الحجز"],
+    ["book_l_note", "عنوان خانة الملاحظة", "within:#book|label[for=cv-note]", "text", "الحجز"],
+    ["book_ph_note", "نص خانة الملاحظة", "within:#book|#cv-note", "ph", "الحجز"],
+    ["book_btn", "زرار إرسال الحجز", "within:#book|a.cv-btn.primary", "text", "الحجز"],
+    ["book_note", "السطر تحت رسالة الحجز", "within:#book|.cv-note", "text", "الحجز"],
+    ["pay_tag", "تاج قسم الدفع", "within:#pay|.cv-tag", "text", "الدفع"],
+    ["pay_title", "عنوان قسم الدفع", "within:#pay|h2.cv-display", "text", "الدفع"],
+    ["pay_sub", "وصف قسم الدفع", "within:#pay|.cv-sub", "html", "الدفع"],
+    ["pay_label", "سطر instapay", "within:#pay|.cv-msg-l", "text", "الدفع"],
+    ["pay_number", "رقم انستاباي", "within:#pay|.cv-paynum", "text", "الدفع"],
+    ["pay_name", "اسم صاحب الحساب", "within:#pay|.cv-payname", "text", "الدفع"],
+    ["pay_btn1", "زرار نسخ الرقم", "within:#pay|.cv-payact .cv-btn.ghost", "text", "الدفع"],
+    ["pay_btn2", "زرار ابعت السكرين شوت", "within:#pay|.cv-payact a.cv-btn.primary", "text", "الدفع"],
+    ["pay_step1", "خطوة 1", "within:#pay|.cv-steps li:nth-child(1) span", "text", "الدفع"],
+    ["pay_step2", "خطوة 2", "within:#pay|.cv-steps li:nth-child(2) span", "text", "الدفع"],
+    ["pay_step3", "خطوة 3", "within:#pay|.cv-steps li:nth-child(3) span", "text", "الدفع"],
+    ["about_tag", "تاج قسم عن الأكاديمية", "within:#about|.cv-tag", "text", "عن الأكاديمية"],
+    ["about_title", "عنوان قسم عن الأكاديمية", "within:#about|h2.cv-display", "text", "عن الأكاديمية"],
+    ["about_text", "نص عن الأكاديمية", "within:#about|.cv-body", "html", "عن الأكاديمية"],
+    ["foot_text", "نص الفوتر", ".cv-foot .cv-wrap", "cmd", "الفوتر"],
+    ["contact_wa", "رقم الواتساب (بصيغة 2010...)", "", "wa", "الفوتر"]
   ];
+
 
   function clean(html) {
     var box = document.createElement('div');
@@ -42,6 +110,42 @@
     return box.innerHTML;
   }
 
+  function pick(sel){
+    if(sel.indexOf('within:')===0){
+      var p=sel.slice(7).split('|'); var base=document.querySelector(p[0]);
+      return base?base.querySelector(p[1]):null;
+    }
+    if(sel.indexOf('closest:')===0){
+      var q=sel.slice(8).split('|'); var b=document.querySelector(q[0]);
+      if(!b) return null;
+      var sec=b.closest('.cv-sec')||b.closest('.cv-teacher');
+      return sec?sec.querySelector(q[1]):null;
+    }
+    return document.querySelector(sel);
+  }
+
+  function applyField(f, v) {
+    if (v === undefined || v === null || v === '') return;
+    if (f[3] === 'wa') return;
+    var el = pick(f[2]);
+    if (!el) return;
+    var act = f[3] || 'text';
+    if (act === 'html') { el.innerHTML = clean(v); return; }
+    if (act === 'src') { el.setAttribute('src', v); return; }
+    if (act === 'ph') { el.setAttribute('placeholder', v); return; }
+    if (act === 'logo') {
+      el.textContent = v;
+      var c1 = document.createElement('span'); c1.className = 'cv-caret sm'; el.appendChild(c1);
+      return;
+    }
+    if (act === 'cmd') {
+      el.textContent = v;
+      var c2 = document.createElement('span'); c2.className = 'cv-caret'; el.appendChild(c2);
+      return;
+    }
+    el.textContent = v;
+  }
+
   function applyContent() {
     fetch(SB_URL + '/rest/v1/site_content?select=key,value', { headers: HEAD })
       .then(function (r) { return r.ok ? r.json() : []; })
@@ -49,13 +153,14 @@
         if (!rows || !rows.length) return;
         var byKey = {};
         rows.forEach(function (r) { byKey[r.key] = r.value; });
-        MAP.forEach(function (m) {
-          var v = byKey[m[0]];
-          if (v === undefined || v === null || v === '') return;
-          var el = document.querySelector(m[1]);
-          if (!el) return;
-          if (m[2]) el.innerHTML = clean(v); else el.textContent = v;
-        });
+        SITE.forEach(function (f) { applyField(f, byKey[f[0]]); });
+        var wa = byKey['contact_wa'];
+        if (wa) {
+          var digits = String(wa).replace(/[^0-9]/g, '');
+          if (digits) document.querySelectorAll('a[href*="wa.me/"]').forEach(function (a) {
+            a.setAttribute('href', a.getAttribute('href').replace(/wa\.me\/\d+/, 'wa.me/' + digits));
+          });
+        }
       })
       .catch(function () {});
   }
@@ -390,6 +495,90 @@
     })();
   }
 
+  /* ---------- 5. extra instructors ---------- */
+  function renderInstructors(rows) {
+    var host = document.querySelector('.cv-teacher');
+    if (!host || !host.parentNode) return;
+    var sec = document.getElementById('cv-instructors');
+    if (!sec) {
+      sec = document.createElement('section');
+      sec.id = 'cv-instructors';
+      sec.className = 'cv-sec';
+      var w0 = document.createElement('div');
+      w0.className = 'cv-wrap';
+      sec.appendChild(w0);
+      host.parentNode.insertBefore(sec, host.nextSibling);
+    }
+    var wrap = sec.querySelector('.cv-wrap');
+    wrap.innerHTML = '';
+    rows.forEach(function (p) {
+      var card = document.createElement('div');
+      card.className = 'cv-teacher';
+      card.style.marginTop = '24px';
+      if (p.photo) {
+        var pic = document.createElement('div');
+        pic.className = 'cv-pic';
+        var img = document.createElement('img');
+        img.src = p.photo;
+        img.alt = p.name || '';
+        img.className = 'cv-photo';
+        img.loading = 'lazy';
+        pic.appendChild(img);
+        var cap = document.createElement('span');
+        cap.className = 'cap cv-mono';
+        cap.textContent = '// instructor';
+        pic.appendChild(cap);
+        card.appendChild(pic);
+      }
+      var who = document.createElement('div');
+      who.className = 'cv-who';
+      var tag = document.createElement('span');
+      tag.className = 'cv-tag cv-mono';
+      tag.textContent = '[04] $ whoami';
+      who.appendChild(tag);
+      var first = document.createElement('p');
+      first.className = 'cv-first cv-mono';
+      first.dir = 'ltr';
+      first.lang = 'en';
+      first.textContent = 'INSTRUCTOR';
+      who.appendChild(first);
+      var name = document.createElement('h3');
+      name.className = 'cv-name3';
+      name.dir = 'auto';
+      var parts = String(p.name || '').trim().split(' ');
+      var a = document.createElement('span');
+      a.textContent = parts[0] || '';
+      name.appendChild(a);
+      if (parts.length > 1) {
+        var b = document.createElement('span');
+        b.className = 'o';
+        b.textContent = parts.slice(1).join(' ');
+        name.appendChild(b);
+      }
+      who.appendChild(name);
+      if (p.title) {
+        var t = document.createElement('p');
+        t.style.color = '#3ddc84';
+        t.textContent = p.title;
+        who.appendChild(t);
+      }
+      if (p.bio) {
+        var bio = document.createElement('p');
+        bio.textContent = p.bio;
+        who.appendChild(bio);
+      }
+      card.appendChild(who);
+      wrap.appendChild(card);
+    });
+  }
+
+  function loadInstructors() {
+    fetch(SB_URL + '/rest/v1/instructors?select=name,title,bio,photo&visible=eq.true&order=sort.asc,created_at.asc', { headers: HEAD })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) { if (rows && rows.length) renderInstructors(rows); })
+      .catch(function () {});
+  }
+
   var courseWatcher = null;
   function watchCourses() {
     if (courseWatcher) return;
@@ -408,6 +597,7 @@
     wire();
     loadComments();
     loadExtraCourses();
+    loadInstructors();
     watchCourses();
     trackHit();
     wireBooking();
