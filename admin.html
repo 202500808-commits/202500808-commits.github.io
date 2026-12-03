@@ -355,6 +355,7 @@ button:disabled{opacity:.6;cursor:default}
   function showPanel(){
     $('login').classList.add('hide');
     $('panel').classList.remove('hide');
+    try{ localStorage.setItem('cv_admin_device','1'); }catch(e){}
     $('who').textContent=email;
     buildFields();
     loadContent();
@@ -642,6 +643,7 @@ button:disabled{opacity:.6;cursor:default}
   function loadVisits(){
     var box=$('visits-list'); if(!box) return;
     box.textContent='جاري التحميل...';
+
     var now=new Date();
     var startToday=new Date(now.getFullYear(),now.getMonth(),now.getDate()).toISOString();
     var start7=new Date(now.getTime()-6*86400000); start7.setHours(0,0,0,0);
@@ -661,6 +663,20 @@ button:disabled{opacity:.6;cursor:default}
         line.textContent=r[0]+': '+r[1];
         box.appendChild(line);
       });
+      var head=h('div','meta','آخر الزيارات');
+      head.style.fontWeight='bold'; head.style.margin='18px 0 6px';
+      box.appendChild(head);
+      return apiFetch(SB+'/rest/v1/site_hits?select=path,device,region,created_at&order=created_at.desc&limit=50',{extra:{}})
+        .then(function(r){ return r.ok?r.json():[]; })
+        .then(function(list){
+          if(!(list||[]).length){ box.appendChild(h('p','mut','مفيش زيارات مسجلة.')); return; }
+          (list||[]).forEach(function(v){
+            var line=h('div','meta');
+            line.style.fontSize='13px'; line.style.margin='4px 0';
+            line.textContent=fmtDate(v.created_at)+' · '+(v.path||'/')+' · '+(v.device||'-')+' · '+(v.region||'-');
+            box.appendChild(line);
+          });
+        });
     }).catch(function(){ box.textContent='التحميل فشل. جرب تحديث.'; });
   }
 
