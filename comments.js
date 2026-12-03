@@ -95,8 +95,8 @@
     '#comments .cv-in::placeholder{color:#5d7a6c;opacity:1}' +
     '#comments textarea.cv-in{min-height:120px;resize:vertical}' +
     '#comments .cv-msg-l{color:#3ddc84}' +
-    '#comments .cv-book>div+div{margin-top:36px}' +
-    '#comments .cv-msg-l{color:#3ddc84;letter-spacing:.06em;margin-bottom:10px}' +
+    '#comments .cv-book>*+*{margin-top:44px}' +
+    '#comments .cv-msg-l{color:#3ddc84;letter-spacing:.06em;display:inline-block;margin:0 0 12px}' +
     '#comments .cv-book{display:block}' +
     '#comments h2.cv-display{color:#e8f2ec}' +
     '#comments .cv-sub{color:#8aa398}' +
