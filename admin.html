@@ -74,6 +74,8 @@ button:disabled{opacity:.6;cursor:default}
       <button id="tab-content" class="on">المحتوى</button>
       <button id="tab-comments">الكومنتات <span id="pending-count" class="badge hide">0</span></button>
       <button id="tab-courses">Dropping soon</button>
+      <button id="tab-bookings">الحجوزات</button>
+      <button id="tab-visits">الزيارات</button>
     </div>
 
     <div id="view-content">
@@ -128,6 +130,28 @@ button:disabled{opacity:.6;cursor:default}
       <div class="card">
         <h2>الكورسات المضافة</h2>
         <div id="course-list"></div>
+      </div>
+    </div>
+
+    <div id="view-bookings" class="hide">
+      <div class="card">
+        <h2>الحجوزات</h2>
+        <p class="mut">كل حجز اتسجل من الموقع، حتى لو الزائر مبعتش رسالة واتساب. دوس "تم التواصل" لما تكلمه.</p>
+        <div class="row" style="margin-bottom:12px">
+          <button class="ghost" id="reload-bookings">تحديث</button>
+        </div>
+        <div id="bookings-list"></div>
+      </div>
+    </div>
+
+    <div id="view-visits" class="hide">
+      <div class="card">
+        <h2>الزيارات</h2>
+        <p class="mut">عدد فتحات الموقع، من غير أي بيانات شخصية.</p>
+        <div class="row" style="margin-bottom:12px">
+          <button class="ghost" id="reload-visits">تحديث</button>
+        </div>
+        <div id="visits-list"></div>
       </div>
     </div>
   </div>
@@ -427,7 +451,7 @@ button:disabled{opacity:.6;cursor:default}
   $('add-course').addEventListener('click',addCourse);
 
   function showTab(which){
-    ['content','comments','courses'].forEach(function(k){
+    ['content','comments','courses','bookings','visits'].forEach(function(k){
       var v=$('view-'+k), t=$('tab-'+k);
       if(!v||!t) return;
       if(k===which){ v.classList.remove('hide'); t.classList.add('on'); }
@@ -435,7 +459,87 @@ button:disabled{opacity:.6;cursor:default}
     });
   }
 
+  function fmtDate(v){
+    try{
+      var d=new Date(v);
+      return d.toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'});
+    }catch(e){ return v||''; }
+  }
+
+  function loadBookings(){
+    var list=$('bookings-list'); if(!list) return;
+    list.textContent='جاري التحميل...';
+    apiFetch(SB+'/rest/v1/bookings?select=id,name,phone,course,note,contacted,created_at&order=created_at.desc&limit=200',{extra:{}})
+      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(rows){
+        list.innerHTML='';
+        if(!(rows||[]).length){ list.appendChild(h('p','mut','مفيش حجوزات لسه.')); return; }
+        (rows||[]).forEach(function(b){
+          var box=h('div','cmt');
+          var meta=h('div','meta');
+          meta.textContent=(b.name||'')+' · '+(b.phone||'')+(b.course?' · '+b.course:'');
+          if(b.contacted) meta.textContent+=' · تم التواصل';
+          box.appendChild(meta);
+          box.appendChild(h('div','body',(b.note?b.note+' — ':'')+fmtDate(b.created_at)));
+          var row=h('div','row'); row.style.marginTop='10px';
+          if(!b.contacted){
+            var ok=h('button','','تم التواصل');
+            ok.onclick=function(){ markBooking(b.id); };
+            row.appendChild(ok);
+          }
+          var del=h('button','danger','حذف');
+          del.onclick=function(){ delBooking(b.id); };
+          row.appendChild(del);
+          box.appendChild(row);
+          list.appendChild(box);
+        });
+      })
+      .catch(function(){ list.textContent='التحميل فشل. جرب تحديث.'; });
+  }
+
+  function markBooking(id){
+    apiFetch(SB+'/rest/v1/bookings?id=eq.'+id,{method:'PATCH',extra:{Prefer:'return=minimal'},body:JSON.stringify({contacted:true})})
+      .then(function(r){ if(!r.ok) throw new Error(r.status); loadBookings(); })
+      .catch(function(){ alert('التحديث فشل.'); });
+  }
+
+  function delBooking(id){
+    if(!confirm('متأكد تحذف الحجز ده؟')) return;
+    apiFetch(SB+'/rest/v1/bookings?id=eq.'+id,{method:'DELETE',extra:{Prefer:'return=minimal'}})
+      .then(function(r){ if(!r.ok) throw new Error(r.status); loadBookings(); })
+      .catch(function(){ alert('الحذف فشل.'); });
+  }
+
+  function loadVisits(){
+    var box=$('visits-list'); if(!box) return;
+    box.textContent='جاري التحميل...';
+    var now=new Date();
+    var startToday=new Date(now.getFullYear(),now.getMonth(),now.getDate()).toISOString();
+    var start7=new Date(now.getTime()-6*86400000); start7.setHours(0,0,0,0);
+    var s7=start7.toISOString();
+    Promise.all([
+      apiFetch(SB+'/rest/v1/site_hits?select=id&created_at=gte.'+encodeURIComponent(startToday),{extra:{Prefer:'count=exact'}}).then(function(r){ return r.headers.get('content-range'); }),
+      apiFetch(SB+'/rest/v1/site_hits?select=id&created_at=gte.'+encodeURIComponent(s7),{extra:{Prefer:'count=exact'}}).then(function(r){ return r.headers.get('content-range'); }),
+      apiFetch(SB+'/rest/v1/site_hits?select=id',{extra:{Prefer:'count=exact'}}).then(function(r){ return r.headers.get('content-range'); }),
+      apiFetch(SB+'/rest/v1/bookings?select=id',{extra:{Prefer:'count=exact'}}).then(function(r){ return r.headers.get('content-range'); })
+    ]).then(function(cr){
+      var n=function(v){ var m=(v||'').match(/\/(\d+)$/); return m?m[1]:'0'; };
+      box.innerHTML='';
+      var rows=[['النهاردة',n(cr[0])],['آخر 7 أيام',n(cr[1])],['إجمالي الزيارات',n(cr[2])],['عدد الحجوزات',n(cr[3])]];
+      rows.forEach(function(r){
+        var line=h('div','meta');
+        line.style.fontSize='16px'; line.style.margin='8px 0';
+        line.textContent=r[0]+': '+r[1];
+        box.appendChild(line);
+      });
+    }).catch(function(){ box.textContent='التحميل فشل. جرب تحديث.'; });
+  }
+
   $('tab-courses').addEventListener('click',function(){ showTab('courses'); loadCourses(); });
+  $('tab-bookings').addEventListener('click',function(){ showTab('bookings'); loadBookings(); });
+  $('reload-bookings').addEventListener('click',loadBookings);
+  $('tab-visits').addEventListener('click',function(){ showTab('visits'); loadVisits(); });
+  $('reload-visits').addEventListener('click',loadVisits);
 
   $('tab-content').addEventListener('click',function(){ showTab('content'); });
   $('tab-comments').addEventListener('click',function(){ showTab('comments'); loadComments(); });
