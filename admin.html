@@ -76,6 +76,7 @@ button:disabled{opacity:.6;cursor:default}
       <button id="tab-courses">Dropping soon</button>
       <button id="tab-bookings">الحجوزات</button>
       <button id="tab-visits">الزيارات</button>
+      <button id="tab-instructors">المدربين</button>
     </div>
 
     <div id="view-content">
@@ -144,6 +145,29 @@ button:disabled{opacity:.6;cursor:default}
       </div>
     </div>
 
+    <div id="view-instructors" class="hide">
+      <div class="card">
+        <h2>إضافة مدرب</h2>
+        <p class="mut">بيظهر كارت تاني تحت كارت البشمهندس في نفس القسم. الصورة اختيارية (لينك صورة).</p>
+        <label for="ins-name">الاسم</label>
+        <input id="ins-name" placeholder="مثال: م. محمد علي">
+        <label for="ins-title">اللقب أو السطر الأخضر</label>
+        <input id="ins-title" placeholder="مثال: مدرب Python">
+        <label for="ins-bio">نبذة</label>
+        <textarea id="ins-bio" placeholder="سطرين عن المدرب"></textarea>
+        <label for="ins-photo">لينك الصورة (اختياري)</label>
+        <input id="ins-photo" dir="ltr" placeholder="https://...">
+        <div class="row" style="margin-top:16px">
+          <button id="add-instructor">إضافة المدرب</button>
+        </div>
+        <div id="ins-msg" class="msg"></div>
+      </div>
+      <div class="card">
+        <h2>المدربين المضافين</h2>
+        <div id="ins-list"></div>
+      </div>
+    </div>
+
     <div id="view-visits" class="hide">
       <div class="card">
         <h2>الزيارات</h2>
@@ -171,25 +195,93 @@ button:disabled{opacity:.6;cursor:default}
   if(!token) { try{ token=sessionStorage.getItem('cv_admin_token')||''; email=email||sessionStorage.getItem('cv_admin_email')||''; }catch(e){} }
 
   var FIELDS=[
-    ['hero_kicker','سطر فوق العنوان (kicker)','text','// Codevia | أكاديمية كوديفيا للبرمجة · إسكندرية'],
-    ['hero_title','عنوان الصفحة الرئيسي (ممكن تستخدم <br> و <span class="g">)','area','البرمجة بتتعلم<br>بالكود. <span class="g">مش بالكلام.</span>'],
-    ['hero_lead','السطر تحت العنوان','text','80% تطبيق عملي. مشاريع حقيقية. وفريق كامل ورا الطالب.'],
-    ['courses_heading','عنوان قسم الكورسات','text','اختار مسارك'],
-    ['c1_price','سعر Python (جنيه/شهر)','text','1000'],
-    ['c2_price','سعر C++','text','1000'],
-    ['c3_price','سعر Java','text','1000'],
-    ['c4_price','سعر Web Development','text','800'],
-    ['c1_dur','مدة Python','text','6 شهور'],
-    ['c2_dur','مدة C++','text','6 شهور'],
-    ['c3_dur','مدة Java','text','6 شهور'],
-    ['c4_dur','مدة Web Development','text','6 شهور'],
-    ['reviews_heading','عنوان قسم المراجعات','text','ميد وفاينل'],
-    ['reviews_sub','وصف المراجعات','area','مراجعات لسنة أولى كلية الحاسبات. المراجعات اللي بيجي منها معظم الامتحان.'],
-    ['reviews_price','سعر المادة (جنيه)','text','500'],
-    ['booking_sub','وصف قسم الحجز','area','اكتب بياناتك. واتساب هيفتح برسالة جاهزة للبشمهندس، وإنت بس تبعتها. مفيش دفع من الموقع.'],
-    ['pay_number','رقم انستاباي','text','01027789484'],
-    ['about_text','نص "عن Codevia"','area','Codevia (كوديفيا) أكاديمية برمجة في إسكندرية أسسها بشمهندس أحمد نصر (Ahmed Nasr). بنعلّم Python وC++ وJava وWeb Development بتطبيق عملي ومشاريع حقيقية، وفيه مراجعات للمواد قبل الامتحانات. احجز كورسك من الموقع وهيوصلنا الحجز على واتساب.']
+    ["logo_text", "اسم الموقع في اللوجو", "text", "", "الهيدر"],
+    ["nav_cta", "زرار (احجز) فوق", "text", "", "الهيدر"],
+    ["hero_kicker", "السطر الصغير فوق العنوان", "text", "", "الهيدر"],
+    ["hero_title", "العنوان الرئيسي", "area", "", "الهيدر"],
+    ["hero_lead", "السطر تحت العنوان", "area", "", "الهيدر"],
+    ["hero_cta1", "زرار احجز مقعدك", "text", "", "الهيدر"],
+    ["hero_cta2", "زرار الكورسات", "text", "", "الهيدر"],
+    ["term_cmd", "سطر التيرمنال", "text", "", "الهيدر"],
+    ["courses_tag", "تاج قسم الكورسات", "text", "", "الكورسات"],
+    ["courses_heading", "عنوان قسم الكورسات", "text", "", "الكورسات"],
+    ["c1_name", "اسم كورس 1", "text", "", "الكورسات"],
+    ["c1_ar", "الاسم العربي كورس 1", "text", "", "الكورسات"],
+    ["c1_body", "وصف كورس 1", "text", "", "الكورسات"],
+    ["c1_dur", "مدة كورس 1", "text", "", "الكورسات"],
+    ["c1_price", "سعر كورس 1", "text", "", "الكورسات"],
+    ["c1_btn", "زرار كورس 1", "text", "", "الكورسات"],
+    ["c2_name", "اسم كورس 2", "text", "", "الكورسات"],
+    ["c2_ar", "الاسم العربي كورس 2", "text", "", "الكورسات"],
+    ["c2_body", "وصف كورس 2", "text", "", "الكورسات"],
+    ["c2_dur", "مدة كورس 2", "text", "", "الكورسات"],
+    ["c2_price", "سعر كورس 2", "text", "", "الكورسات"],
+    ["c2_btn", "زرار كورس 2", "text", "", "الكورسات"],
+    ["c3_name", "اسم كورس 3", "text", "", "الكورسات"],
+    ["c3_ar", "الاسم العربي كورس 3", "text", "", "الكورسات"],
+    ["c3_body", "وصف كورس 3", "text", "", "الكورسات"],
+    ["c3_dur", "مدة كورس 3", "text", "", "الكورسات"],
+    ["c3_price", "سعر كورس 3", "text", "", "الكورسات"],
+    ["c3_btn", "زرار كورس 3", "text", "", "الكورسات"],
+    ["c4_name", "اسم كورس 4", "text", "", "الكورسات"],
+    ["c4_ar", "الاسم العربي كورس 4", "text", "", "الكورسات"],
+    ["c4_body", "وصف كورس 4", "text", "", "الكورسات"],
+    ["c4_dur", "مدة كورس 4", "text", "", "الكورسات"],
+    ["c4_price", "سعر كورس 4", "text", "", "الكورسات"],
+    ["c4_btn1", "زرار كورس 4 (Front)", "text", "", "الكورسات"],
+    ["c4_btn2", "زرار كورس 4 (Back)", "text", "", "الكورسات"],
+    ["paylink_text", "لينك الدفع تحت الكورسات", "text", "", "الكورسات"],
+    ["reviews_tag", "تاج قسم المراجعات", "text", "", "المراجعات"],
+    ["reviews_heading", "عنوان المراجعات", "text", "", "المراجعات"],
+    ["reviews_sub", "وصف المراجعات", "area", "", "المراجعات"],
+    ["reviews_price", "سعر المادة", "text", "", "المراجعات"],
+    ["why_tag", "تاج قسم المميزات", "text", "", "المميزات"],
+    ["why_title", "عنوان قسم المميزات", "text", "", "المميزات"],
+    ["why_n1", "رقم 1", "text", "", "المميزات"],
+    ["why_l1", "وصف 1", "text", "", "المميزات"],
+    ["why_n2", "رقم 2", "text", "", "المميزات"],
+    ["why_l2", "وصف 2", "text", "", "المميزات"],
+    ["why_n3", "رقم 3", "text", "", "المميزات"],
+    ["why_l3", "وصف 3", "text", "", "المميزات"],
+    ["why_n4", "رقم 4", "text", "", "المميزات"],
+    ["why_l4", "وصف 4", "text", "", "المميزات"],
+    ["teacher_tag", "تاج كارت المدرب", "text", "", "المدرب"],
+    ["teacher_first", "السطر الإنجليزي فوق الاسم", "text", "", "المدرب"],
+    ["teacher_name1", "الاسم الأول (AHMED)", "text", "", "المدرب"],
+    ["teacher_name2", "الاسم الأخير (NASR)", "text", "", "المدرب"],
+    ["teacher_bio", "نبذة المدرب", "area", "", "المدرب"],
+    ["teacher_caption", "الكابشن على الصورة", "text", "", "المدرب"],
+    ["teacher_photo", "صورة المدرب (لينك صورة)", "text", "", "المدرب"],
+    ["book_tag", "تاج قسم الحجز", "text", "", "الحجز"],
+    ["book_title", "عنوان قسم الحجز", "text", "", "الحجز"],
+    ["booking_sub", "وصف قسم الحجز", "area", "", "الحجز"],
+    ["book_l_name", "عنوان خانة الاسم", "text", "", "الحجز"],
+    ["book_ph_name", "نص خانة الاسم", "text", "", "الحجز"],
+    ["book_l_phone", "عنوان خانة الموبايل", "text", "", "الحجز"],
+    ["book_ph_phone", "نص خانة الموبايل", "text", "", "الحجز"],
+    ["book_l_course", "عنوان خانة الكورس", "text", "", "الحجز"],
+    ["book_l_note", "عنوان خانة الملاحظة", "text", "", "الحجز"],
+    ["book_ph_note", "نص خانة الملاحظة", "text", "", "الحجز"],
+    ["book_btn", "زرار إرسال الحجز", "text", "", "الحجز"],
+    ["book_note", "السطر تحت رسالة الحجز", "area", "", "الحجز"],
+    ["pay_tag", "تاج قسم الدفع", "text", "", "الدفع"],
+    ["pay_title", "عنوان قسم الدفع", "text", "", "الدفع"],
+    ["pay_sub", "وصف قسم الدفع", "area", "", "الدفع"],
+    ["pay_label", "سطر instapay", "text", "", "الدفع"],
+    ["pay_number", "رقم انستاباي", "text", "", "الدفع"],
+    ["pay_name", "اسم صاحب الحساب", "text", "", "الدفع"],
+    ["pay_btn1", "زرار نسخ الرقم", "text", "", "الدفع"],
+    ["pay_btn2", "زرار ابعت السكرين شوت", "text", "", "الدفع"],
+    ["pay_step1", "خطوة 1", "text", "", "الدفع"],
+    ["pay_step2", "خطوة 2", "text", "", "الدفع"],
+    ["pay_step3", "خطوة 3", "text", "", "الدفع"],
+    ["about_tag", "تاج قسم عن الأكاديمية", "text", "", "عن الأكاديمية"],
+    ["about_title", "عنوان قسم عن الأكاديمية", "text", "", "عن الأكاديمية"],
+    ["about_text", "نص عن الأكاديمية", "area", "", "عن الأكاديمية"],
+    ["foot_text", "نص الفوتر", "text", "", "الفوتر"],
+    ["contact_wa", "رقم الواتساب (بصيغة 2010...)", "text", "", "الفوتر"]
   ];
+
 
   function $(id){return document.getElementById(id);}
   function h(tag,cls,txt){var e=document.createElement(tag); if(cls)e.className=cls; if(txt!=null)e.textContent=txt; return e;}
@@ -302,14 +394,51 @@ button:disabled{opacity:.6;cursor:default}
   var fieldEls={};
   function buildFields(){
     var box=$('fields'); if(box.dataset.built) return;
+    var last='';
     FIELDS.forEach(function(f){
+      if(f[4] && f[4]!==last){
+        var gh=h('h3',null,f[4]); gh.style.margin='20px 0 6px'; box.appendChild(gh); last=f[4];
+      }
       var lab=h('label',null,f[1]); lab.setAttribute('for','f_'+f[0]);
       var el = f[2]==='area' ? h('textarea') : h('input');
-      el.id='f_'+f[0]; el.dataset.key=f[0]; el.dataset.def=f[3];
+      el.id='f_'+f[0]; el.dataset.key=f[0];
       box.appendChild(lab); box.appendChild(el);
       fieldEls[f[0]]=el;
     });
     box.dataset.built='1';
+  }
+
+  function pick(sel){
+    if(sel.indexOf('within:')===0){
+      var p=sel.slice(7).split('|'); var base=document.querySelector(p[0]);
+      return base?base.querySelector(p[1]):null;
+    }
+    if(sel.indexOf('closest:')===0){
+      var q=sel.slice(8).split('|'); var b=document.querySelector(q[0]);
+      if(!b) return null;
+      var sec=b.closest('.cv-sec')||b.closest('.cv-teacher');
+      return sec?sec.querySelector(q[1]):null;
+    }
+    return document.querySelector(sel);
+  }
+
+  /* grey placeholder = the value currently on the site */
+  function loadSiteDefaults(){
+    fetch('/index.html?x='+Date.now()).then(function(r){return r.text();}).then(function(html){
+      var host=document.createElement('div');
+      host.innerHTML=html;
+      var realQ=document.querySelector;
+      FIELDS.forEach(function(f){
+        var el=fieldEls[f[0]]; if(!el) return;
+        var node=null;
+        document.querySelector=function(sel){return host.querySelector(sel);};
+        try{ node=pick(f[2]); }catch(e){}
+        document.querySelector=realQ;
+        if(!node) return;
+        var t = f[3]==='src' ? node.getAttribute('src') : (f[3]==='ph' ? node.getAttribute('placeholder') : node.textContent);
+        el.placeholder=(t||'').replace(/\s+/g,' ').trim().slice(0,120);
+      });
+    }).catch(function(){});
   }
 
   function loadContent(){
@@ -319,7 +448,7 @@ button:disabled{opacity:.6;cursor:default}
         var by={};(rows||[]).forEach(function(r){by[r.key]=r.value;});
         FIELDS.forEach(function(f){
           var el=fieldEls[f[0]]; if(!el) return;
-          el.value = by[f[0]]!==undefined ? by[f[0]] : f[3];
+          el.value = by[f[0]]!==undefined ? by[f[0]] : '';
         });
         $('content-msg').textContent='';
       }).catch(function(){});
@@ -451,7 +580,7 @@ button:disabled{opacity:.6;cursor:default}
   $('add-course').addEventListener('click',addCourse);
 
   function showTab(which){
-    ['content','comments','courses','bookings','visits'].forEach(function(k){
+    ['content','comments','courses','bookings','visits','instructors'].forEach(function(k){
       var v=$('view-'+k), t=$('tab-'+k);
       if(!v||!t) return;
       if(k===which){ v.classList.remove('hide'); t.classList.add('on'); }
@@ -536,12 +665,72 @@ button:disabled{opacity:.6;cursor:default}
   }
 
   $('tab-courses').addEventListener('click',function(){ showTab('courses'); loadCourses(); });
+  function loadInstructors(){
+    var list=$('ins-list'); if(!list) return;
+    list.textContent='جاري التحميل...';
+    apiFetch(SB+'/rest/v1/instructors?select=id,name,title,bio,photo,visible&order=sort.asc,created_at.asc',{extra:{}})
+      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(rows){
+        list.innerHTML='';
+        if(!(rows||[]).length){ list.appendChild(h('p','mut','مفيش مدربين مضافين لسه.')); return; }
+        (rows||[]).forEach(function(p){
+          var box=h('div','cmt');
+          var row=h('div','row'); row.style.gap='8px'; row.style.flexWrap='wrap';
+          var n=h('input'); n.value=p.name||''; n.placeholder='الاسم'; n.style.flex='1';
+          var t=h('input'); t.value=p.title||''; t.placeholder='اللقب'; t.style.flex='1';
+          var ph=h('input'); ph.value=p.photo||''; ph.placeholder='لينك الصورة'; ph.dir='ltr'; ph.style.flex='1';
+          var bio=h('textarea'); bio.value=p.bio||''; bio.placeholder='نبذة';
+          row.appendChild(n); row.appendChild(t); row.appendChild(ph);
+          box.appendChild(row); box.appendChild(bio);
+          var acts=h('div','row'); acts.style.marginTop='10px';
+          var save=h('button','','حفظ');
+          save.onclick=function(){ saveInstructor(p.id,{name:n.value,title:t.value,photo:ph.value,bio:bio.value}); };
+          var vis=h('button','ghost',p.visible?'إخفاء':'إظهار');
+          vis.onclick=function(){ saveInstructor(p.id,{visible:!p.visible}); };
+          var del=h('button','danger','حذف');
+          del.onclick=function(){ delInstructor(p.id); };
+          acts.appendChild(save); acts.appendChild(vis); acts.appendChild(del);
+          box.appendChild(acts);
+          list.appendChild(box);
+        });
+      }).catch(function(){ list.textContent='التحميل فشل. جرب تحديث.'; });
+  }
+
+  function addInstructor(){
+    var name=($('ins-name').value||'').trim();
+    if(name.length<2){ say($('ins-msg'),'اكتب اسم المدرب الأول.',false); return; }
+    var btn=$('add-instructor'); btn.disabled=true;
+    apiFetch(SB+'/rest/v1/instructors',{
+      method:'POST', extra:{Prefer:'return=minimal'},
+      body:JSON.stringify({name:name,title:($('ins-title').value||'').trim(),bio:($('ins-bio').value||'').trim(),photo:($('ins-photo').value||'').trim(),visible:true})
+    }).then(function(r){ if(!r.ok) throw new Error(r.status);
+      $('ins-name').value=''; $('ins-title').value=''; $('ins-bio').value=''; $('ins-photo').value='';
+      say($('ins-msg'),'اتضاف. افتح الموقع وشوفه.',true); loadInstructors();
+    }).catch(function(){ say($('ins-msg'),'الإضافة فشلت. جرب تاني.',false); })
+      .then(function(){ btn.disabled=false; });
+  }
+
+  function saveInstructor(id,body){
+    apiFetch(SB+'/rest/v1/instructors?id=eq.'+id,{method:'PATCH',extra:{Prefer:'return=minimal'},body:JSON.stringify(body)})
+      .then(function(r){ if(!r.ok) throw new Error(r.status); loadInstructors(); })
+      .catch(function(){ alert('الحفظ فشل.'); });
+  }
+
+  function delInstructor(id){
+    if(!confirm('متأكد تحذف المدرب ده؟')) return;
+    apiFetch(SB+'/rest/v1/instructors?id=eq.'+id,{method:'DELETE',extra:{Prefer:'return=minimal'}})
+      .then(function(r){ if(!r.ok) throw new Error(r.status); loadInstructors(); })
+      .catch(function(){ alert('الحذف فشل.'); });
+  }
+
   $('tab-bookings').addEventListener('click',function(){ showTab('bookings'); loadBookings(); });
+  $('add-instructor').addEventListener('click',addInstructor);
+  $('tab-instructors').addEventListener('click',function(){ showTab('instructors'); loadInstructors(); });
   $('reload-bookings').addEventListener('click',loadBookings);
   $('tab-visits').addEventListener('click',function(){ showTab('visits'); loadVisits(); });
   $('reload-visits').addEventListener('click',loadVisits);
 
-  $('tab-content').addEventListener('click',function(){ showTab('content'); });
+  $('tab-content').addEventListener('click',function(){ showTab('content'); loadSiteDefaults(); });
   $('tab-comments').addEventListener('click',function(){ showTab('comments'); loadComments(); });
 
   if(token && exp>Date.now()){ showPanel(); }
