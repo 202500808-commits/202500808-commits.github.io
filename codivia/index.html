@@ -210,7 +210,7 @@ p.sub{color:var(--dim);font-size:14px;line-height:1.9;margin:0 0 18px}
       <span id="qtrack" class="qtrack">//</span>
       <span id="qpts">100 جنيه</span>
     </div>
-    <div class="qcard"><p id="qtext"></p></div>
+    <div class="qcard"><p id="qtext" dir="auto"></p></div>
     <div class="answers" id="answers"></div>
     <div class="lifelines">
       <button class="life" id="lf-half"><b>50:50</b><span>نص نص</span></button>
@@ -354,7 +354,7 @@ function renderQuestion(){
   q.o.forEach(function(text,i){
     var b=document.createElement('button');
     b.className='ans'; b.type='button'; b.dataset.i=i;
-    b.innerHTML='<span class="k">'+LETTERS[i]+'</span><span class="t"></span>';
+    b.innerHTML='<span class="k">'+LETTERS[i]+'</span><span class="t" dir="auto"></span>';
     b.querySelector('.t').textContent=text;
     b.onclick=function(){ answer(i,b); };
     box.appendChild(b);
