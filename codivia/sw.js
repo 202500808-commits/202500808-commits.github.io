@@ -1,5 +1,5 @@
 /* codivia service worker — offline after the first open */
-var CACHE='codivia-v1';
+var CACHE='codivia-v2';
 var CORE=[
   './',
   './index.html',
