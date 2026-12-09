@@ -662,6 +662,40 @@
       .catch(function () {});
   }
 
+  /* ---------- game card (codivia) ---------- */
+  function placeGame() {
+    if (document.getElementById('cv-game')) return;
+    var courses = document.querySelector('#courses');
+    if (!courses || !courses.parentNode) return;
+    if (!document.getElementById('cv-game-style')) {
+      var st = document.createElement('style');
+      st.id = 'cv-game-style';
+      st.textContent = '#cv-game-card{display:block;text-decoration:none;color:inherit;grid-column:1/-1}' +
+        '#cv-game-card .cv-btn{display:inline-block;margin-top:10px}';
+      document.head.appendChild(st);
+    }
+    var sec = document.createElement('section');
+    sec.id = 'cv-game';
+    sec.className = 'cv-sec';
+    sec.innerHTML = '<div class="cv-wrap"><div class="cv-cards">' +
+      '<a id="cv-game-card" class="cv-card" href="/codivia/">' +
+      '<div class="cv-card-top cv-mono"><span>\u25B6</span><span>/game</span></div>' +
+      '<h3 dir="ltr" class="cv-name cv-mono">codivia</h3>' +
+      '<p class="cv-body">\u0644\u0639\u0628\u0629 \u0623\u0633\u0626\u0644\u0629 \u0628\u0631\u0645\u062c\u0629 \u0628\u0627\u0644\u0639\u0631\u0628\u064a: \u0627\u062e\u062a\u0627\u0631 \u0645\u0633\u0627\u0631\u0643\u060c \u062c\u0627\u0648\u0628 \u0661\u0665 \u0633\u0624\u0627\u0644\u060c \u0648\u0648\u0633\u0627\u0626\u0644 \u0645\u0633\u0627\u0639\u062f\u0629. \u0645\u062c\u0627\u0646\u064a\u0629 \u0648\u0628\u062a\u0634\u062a\u063a\u0644 \u0645\u0646 \u063a\u064a\u0631 \u0646\u062a.</p>' +
+      '<span class="cv-btn primary">\u0627\u0644\u0639\u0628 \u062f\u0644\u0648\u0642\u062a\u064a</span>' +
+      '</a></div></div>';
+    courses.parentNode.insertBefore(sec, courses.nextSibling);
+  }
+
+  var gameWatcher = null;
+  function watchGame() {
+    if (!gameWatcher) {
+      gameWatcher = new MutationObserver(placeGame);
+      gameWatcher.observe(document.body, { childList: true, subtree: true });
+    }
+    placeGame();
+  }
+
   var courseWatcher = null;
   function watchCourses() {
     if (courseWatcher) return;
@@ -682,6 +716,7 @@
     loadExtraCourses();
     loadInstructors();
     watchCourses();
+    watchGame();
     trackHit();
     wireBooking();
     return true;
